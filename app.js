@@ -82,14 +82,15 @@ function addAnswer(title,body,tag){
  const p=document.createElement("p");p.textContent=body;
  card.append(label,h,p);panel.append(card);
 }
-function exactRuleQuery(q){
+function exactRuleQuery(raw,q){
+ // Use the original search text so decimal rule numbers such as GZ 1.1 are not split by normalization.
  const pattern=/\b(GR|SC|GZ|LR|SO|SW|FE|OCG|BW|VAN|RP)\s*[-.]?\s*(\d+(?:\.\d+)*)\b/i;
- const match=q.match(pattern);
+ const match=String(raw||q).match(pattern);
  if(match){
   const id=match[1].toUpperCase()+" "+match[2];
   return rules.filter(r=>r.id.toUpperCase()===id.toUpperCase());
  }
- const number=q.match(/\b(?:rule\s*)?(\d+\.\d+(?:\.\d+)?)\b/i);
+ const number=String(raw||q).match(/\b(?:rule\s*)?(\d+\.\d+(?:\.\d+)?)\b/i);
  if(number && /what|explain|punish|rule|meaning|details|show|tell|about/.test(q)){
   return rules.filter(r=>r.id.split(/\s+/).pop()===number[1]);
  }
@@ -127,7 +128,7 @@ function render(){
   renderRuleList(shown);return;
  }
  // Exact rule-number questions are answered before general keyword search.
- const exact=exactRuleQuery(q);
+ const exact=exactRuleQuery(raw,q);
  if(exact){
   $("#section-title").textContent="Exact rule answer";
   $("#result-count").textContent=exact.length+" matching rule"+(exact.length===1?"":"s");
