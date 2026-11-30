@@ -163,3 +163,48 @@ fetch("rules.json").then(r=>{if(!r.ok)throw Error("load");return r.json()}).then
 $("#search").addEventListener("input",render);
 $("#clear").onclick=()=>{$("#search").value="";render();$("#search").focus()};
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+
+// Online AI assistant. The API key stays on the server; only the Worker URL is stored on-device.
+(function initRulebookAI(){
+ const endpointInput=document.getElementById("ai-endpoint"),saveButton=document.getElementById("ai-save");
+ const form=document.getElementById("ai-form"),questionInput=document.getElementById("ai-question");
+ const messages=document.getElementById("ai-messages"),note=document.getElementById("ai-note"),sendButton=document.getElementById("ai-send");
+ if(!endpointInput||!form)return;
+ const STORAGE_KEY="grandMobileRulebookAiEndpoint";
+ endpointInput.value=localStorage.getItem(STORAGE_KEY)||"";
+ saveButton.addEventListener("click",()=>{
+  const value=endpointInput.value.trim().replace(/\/+$/,"");
+  if(value&&!/^https:\/\//i.test(value)){note.textContent="Please enter a secure https:// Worker URL.";return}
+  if(value)localStorage.setItem(STORAGE_KEY,value);else localStorage.removeItem(STORAGE_KEY);
+  note.textContent=value?"AI server URL saved on this device. You can start chatting.":"AI server URL cleared.";
+ });
+ function addMessage(role,text){
+  const item=document.createElement("div");item.className="ai-message "+role;
+  const name=document.createElement("b");name.textContent=role==="user"?"YOU":"RULEBOOK AI";
+  const p=document.createElement("p");p.textContent=text;item.append(name,p);messages.append(item);messages.scrollTop=messages.scrollHeight;
+ }
+ function relevantRules(question){
+  const q=norm(question),terms=queryTerms(q),exact=exactRuleQuery(question,q);
+  if(exact&&exact.length)return exact.slice(0,8).map(r=>({id:r.id,category:r.category,text:r.text.slice(0,1800)}));
+  return rules.map(r=>({...r,_score:searchScore(r,q,terms)})).filter(r=>r._score>0)
+   .sort((a,b)=>b._score-a._score).slice(0,10).map(r=>({id:r.id,category:r.category,text:r.text.slice(0,1400)}));
+ }
+ const history=[];
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();const question=questionInput.value.trim();if(!question)return;
+  const endpoint=localStorage.getItem(STORAGE_KEY)||"";
+  if(!endpoint){note.textContent="First open “Connect AI server” and save your Worker URL.";return}
+  addMessage("user",question);history.push({role:"user",content:question});questionInput.value="";
+  sendButton.disabled=true;sendButton.textContent="Thinking…";note.textContent="AI is checking your rulebook…";
+  try{
+   const response=await fetch(endpoint+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-8),rules:relevantRules(question)})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"AI server error ("+response.status+").");
+   const answer=String(data.answer||"").trim();if(!answer)throw new Error("The AI returned an empty answer.");
+   addMessage("assistant",answer);history.push({role:"assistant",content:answer});if(history.length>12)history.splice(0,history.length-12);
+   note.textContent="Answer based on the rule excerpts supplied. Check the cited rule before applying punishment.";
+  }catch(error){note.textContent=error.message||"Could not connect. Check your internet and AI server URL.";addMessage("assistant","I couldn't reach the AI server. Please check the connection URL and try again.");}
+  finally{sendButton.disabled=false;sendButton.textContent="Ask AI";}
+ });
+})();
