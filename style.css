@@ -5,3 +5,10 @@
 .rule p{overflow-wrap:anywhere}
 .best-answer{border-color:var(--accent);box-shadow:0 0 0 1px #f4b94222}
 .answer-tag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#171717;background:var(--accent);padding:4px 8px;border-radius:99px}
+
+/* Ask-the-rules assistant */
+.ask-hint{font-size:11px;letter-spacing:.04em;color:var(--muted);margin:10px 2px 0}
+.answer-card{background:linear-gradient(135deg,#202b40,#151d2c);border:1px solid #d69e36;border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 12px 32px #0003}
+.answer-label{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--accent);margin-bottom:8px}
+.answer-card h3{font-size:20px;margin:0 0 9px}
+.answer-card p{white-space:pre-wrap;overflow-wrap:anywhere;color:#d6deeb;line-height:1.7;margin:0}
