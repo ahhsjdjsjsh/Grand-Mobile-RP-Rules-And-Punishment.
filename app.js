@@ -31,7 +31,7 @@ function norm(s){return String(s||"").normalize("NFKD").toLowerCase().replace(/[
 function expandData(data){
  const out=[];
  for(const item of data){
-  const text=String(item.text||"");
+  const text=Array.isArray(item.text)?item.text.join("\n"):String(item.text||"");
   const re=/(?:GR|SC|GZ|LR|SO|SW|FE|OCG|BW|VAN)\s+\d+(?:\.\d+)*/g;
   const matches=[...text.matchAll(re)];
   if(matches.length){
