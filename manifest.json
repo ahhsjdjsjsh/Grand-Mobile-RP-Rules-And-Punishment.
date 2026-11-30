@@ -1,0 +1,10 @@
+{
+  "name": "Grand Mobile RP Rules And Punishment",
+  "short_name": "GM RP Rules",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0e16",
+  "theme_color": "#10131d",
+  "description": "Offline searchable Grand Mobile RP rulebook",
+  "icons": []
+}
